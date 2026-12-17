@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>偶像活動抽卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#ffeef7; --surface:#fff; --surface-alt:#fff5fa; --text:#4a1030;
+    --dim:#8f4f73; --border:#f6c9de; --accent:#e91e8c; --on-accent:#fff; --gold:#b97a08;
+    --font-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    --font-display:"M PLUS Rounded 1c","Noto Sans TC","PingFang TC",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#2a1030; --surface:#3d1745; --surface-alt:#471c50; --text:#ffeef7;
+      --dim:#e3b3cf; --border:#5f2a68; --accent:#ff5cab; --gold:#ffc93c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button{font-family:inherit;cursor:pointer;min-height:36px;color:inherit;background:none;border:0;padding:0}
+  button:disabled{cursor:default}
+  img{-webkit-user-drag:none;user-select:none}
+  main{max-width:768px;margin:0 auto;padding:12px 12px 40px}
+  @media(min-width:640px){main{padding:12px 20px 40px}}
+  .display{font-family:var(--font-display)}
+
+  /* edition switcher */
+  .editions{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:12px;padding:4px;
+    border-radius:999px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.08);
+    outline:1px solid var(--border)}
+  .editions button{border-radius:999px;padding:10px 0;font-family:var(--font-display);
+    font-size:16px;font-weight:800;color:var(--dim);transition:opacity .15s}
+  .editions button[aria-pressed="true"]{background:linear-gradient(90deg,#ec4899,#d946ef);
+    color:#fff;box-shadow:0 2px 8px rgba(217,70,239,.4)}
+  .editions button:disabled{opacity:.55}
+  .editions small{margin-left:6px;font-size:12px;font-weight:700;opacity:.8}
+
+  /* cabinet */
+  .cabinet{overflow:hidden;border-radius:28px;box-shadow:0 18px 40px rgba(120,20,80,.35);
+    outline:1px solid rgba(249,168,212,.6)}
+  .marquee{background:linear-gradient(90deg,#ec4899,#d946ef,#ec4899);padding:12px 16px}
+  .dots{display:flex;justify-content:space-between}
+  .dots span{width:8px;height:8px;border-radius:50%;background:#fef08a;animation:blink 1s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 8px 2px rgba(255,201,60,.85)}50%{opacity:.35;box-shadow:none}}
+  .marquee h1{margin:6px 0 0;text-align:center;font-family:var(--font-display);font-size:20px;
+    font-weight:800;letter-spacing:.02em;color:#fff;text-shadow:0 2px 0 rgba(160,0,90,.55)}
+  .marquee h1 small{margin-left:8px;font-size:14px;font-weight:700;color:#fef08a;vertical-align:middle;white-space:nowrap}
+  @media(min-width:640px){.marquee h1{font-size:24px}}
+  .tray{position:relative;height:380px;overflow:hidden;
+    background:linear-gradient(180deg,#4a2440,#5d2b4e,#33202e)}
+  @media(min-width:640px){.tray{height:420px}}
+  .glass{pointer-events:none;position:absolute;inset:0;z-index:50;
+    background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 55%)}
+  .slots{position:absolute;left:0;right:0;top:0;z-index:40;display:flex;height:74px;
+    align-items:flex-start;justify-content:space-between;padding:12px 9% 0;
+    background:linear-gradient(180deg,#6e3358,#552647);box-shadow:0 10px 18px rgba(0,0,0,.45)}
+  .slot{width:30%;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .slot .mouth{height:14px;width:100%;border-radius:999px;background:rgba(0,0,0,.85);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.9);outline:1px solid rgba(255,255,255,.15)}
+  .slot.active .mouth{outline-color:#67e8f9}
+  .slot .lamp{height:6px;width:64px;border-radius:999px;background:rgba(255,255,255,.2)}
+  .slot.active .lamp{background:#67e8f9;box-shadow:0 0 12px 3px rgba(55,213,232,.8);
+    animation:lane-glow 420ms ease-in-out infinite}
+  @keyframes lane-glow{0%,100%{opacity:.55}50%{opacity:1}}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:64px;
+    background:linear-gradient(180deg,#8a7f8c,#6f6472 45%,#4c434f);
+    box-shadow:inset 0 6px 10px rgba(255,255,255,.25)}
+  .floor-line{position:absolute;left:0;right:0;bottom:60px;height:1px;background:rgba(255,255,255,.35)}
+  .tray-hint{position:absolute;left:24px;right:24px;top:46%;z-index:10;margin:0;text-align:center;
+    font-size:14px;font-weight:500;color:rgba(252,231,243,.85)}
+  .tray-card{position:absolute;width:36%;max-width:190px;border-radius:8px;min-height:0;
+    box-shadow:0 10px 18px rgba(0,0,0,.5);animation:card-drop 560ms cubic-bezier(.34,.9,.4,1) both;
+    transform-origin:50% 90%}
+  @keyframes card-drop{
+    0%{transform:translateY(-118%) rotate(var(--drop-rot-from,-4deg)) scale(.94);opacity:0}
+    12%{opacity:1}
+    68%{transform:translateY(2.5%) rotate(var(--drop-rot-to,2deg)) scale(1);opacity:1}
+    82%{transform:translateY(-1.6%) rotate(var(--drop-rot-to,2deg)) scale(1)}
+    100%{transform:translateY(0) rotate(var(--drop-rot-to,2deg)) scale(1);opacity:1}}
+  .card-frame{position:relative;display:block;overflow:hidden;border-radius:8px}
+  .card-frame img{display:block;width:100%;height:auto}
+  .shine{pointer-events:none;position:absolute;inset:0;overflow:hidden}
+  .shine span{position:absolute;top:0;bottom:0;width:33%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+    animation:shine-sweep 1.15s ease-in-out 120ms both}
+  @keyframes shine-sweep{0%{transform:translateX(-130%) skewX(-18deg)}100%{transform:translateX(230%) skewX(-18deg)}}
+
+  /* signed overlay: only ever rendered on a card that has a signed image */
+  .signed-overlay{pointer-events:none;position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+  .signed-overlay::before{content:"";position:absolute;inset:0;border-radius:inherit;
+    box-shadow:inset 0 0 0 2px #fcd34d}
+  .signed-overlay::after{content:"";position:absolute;inset:3px;border-radius:inherit;
+    box-shadow:inset 0 0 0 1px rgba(254,249,195,.8)}
+  .signed-tag{position:absolute;top:6px;right:6px;z-index:2;border-radius:999px;padding:2px 6px;
+    background:linear-gradient(90deg,#fbbf24,#fde047);color:#78350f;font-size:10px;font-weight:900;
+    box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .signed-tag.large{padding:4px 12px;font-size:14px}
+
+  /* banner */
+  .banner-wrap{pointer-events:none;position:absolute;inset:0;z-index:60;display:flex;
+    align-items:center;justify-content:center}
+  .banner{position:relative;border-radius:24px;padding:12px 28px;text-align:center;
+    font-family:var(--font-display);font-weight:800;box-shadow:0 25px 50px rgba(0,0,0,.45);
+    animation:banner-pop 380ms cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes banner-pop{0%{transform:scale(.6) rotate(-4deg);opacity:0}
+    55%{transform:scale(1.12) rotate(2deg);opacity:1}
+    100%{transform:scale(1) rotate(-1deg);opacity:1}}
+  .banner .big{font-size:36px;line-height:1.15}
+  .banner.er .big{font-size:24px}
+  .banner .sub{display:block;margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.2em}
+  .banner.signed{background:linear-gradient(90deg,#fcd34d,#fef08a,#fcd34d);color:#78350f}
+  .banner.pr{background:linear-gradient(90deg,#ec4899,#d946ef);color:#fff}
+  .banner.er{background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#082f49}
+  .sparkle{position:absolute;color:#fde047;animation:twinkle 900ms ease-in-out infinite}
+  @keyframes twinkle{0%,100%{transform:scale(.4) rotate(0);opacity:.25}
+    50%{transform:scale(1.15) rotate(35deg);opacity:1}}
+
+  /* controls */
+  .controls{display:flex;align-items:stretch;gap:10px;margin-top:16px}
+  .draw-btn{border-radius:16px;padding:14px 8px;font-family:var(--font-display);font-size:16px;
+    font-weight:800;white-space:nowrap;transition:transform .08s,box-shadow .08s}
+  @media(min-width:640px){.draw-btn{font-size:18px}}
+  .draw-btn:active:not(:disabled){transform:translateY(4px)}
+  .draw-btn:disabled{opacity:.55}
+  .draw-1{flex:1;background:linear-gradient(180deg,#f472b6,#db2777);color:#fff;
+    box-shadow:0 6px 0 #b3125f,0 12px 20px rgba(220,40,130,.4)}
+  .draw-1:active:not(:disabled){box-shadow:0 2px 0 #b3125f}
+  .draw-10{flex:1.25;background:linear-gradient(180deg,#fcd34d,#f59e0b);color:#451a03;
+    box-shadow:0 6px 0 #b97a08,0 12px 20px rgba(230,160,30,.45)}
+  .draw-10:active:not(:disabled){box-shadow:0 2px 0 #b97a08}
+  .draw-21{position:relative;flex:1.45;overflow:hidden;color:#fff;
+    background:linear-gradient(180deg,#a78bfa,#d946ef 55%,#9333ea);
+    box-shadow:0 6px 0 #6d28a8,0 12px 22px rgba(168,60,230,.5)}
+  .draw-21:active:not(:disabled){box-shadow:0 2px 0 #6d28a8}
+  .draw-21 .sparkle{animation:twinkle 900ms ease-in-out infinite}
+  .sound-btn{width:44px;flex-shrink:0;border-radius:16px;background:var(--surface);
+    color:var(--dim);box-shadow:0 1px 3px rgba(0,0,0,.1);outline:1px solid var(--border)}
+  .sound-btn svg{display:block;margin:0 auto}
+  .error{margin-top:12px;border-radius:12px;background:rgba(239,68,68,.15);padding:10px 16px;
+    font-size:14px;font-weight:500;color:#dc2626}
+  @media (prefers-color-scheme:dark){.error{color:#fca5a5}}
+
+  /* stats + pity */
+  .panel{margin-top:16px;border-radius:24px;background:var(--surface);padding:16px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);outline:1px solid var(--border)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center}
+  .stats .value{margin:0;font-family:var(--font-display);font-size:20px;font-weight:800}
+  @media(min-width:640px){.stats .value{font-size:24px}}
+  .stats .label{margin:0;font-size:12px;font-weight:500;color:var(--dim)}
+  .pity-title{margin:12px 0 0;text-align:center;font-size:12px;font-weight:700;color:var(--dim)}
+  .pity-rows{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .pity-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pity-row .lane-name{width:32px;text-align:right;font-size:12px;font-weight:900}
+  .pity-dots{display:flex;gap:6px}
+  .pity-dots span{width:12px;height:12px;border-radius:50%;background:var(--surface-alt);
+    outline:1px solid var(--border)}
+  .pity-dots span.on{background:linear-gradient(180deg,#fcd34d,#f59e0b);outline-color:#fbbf24}
+  .pity-note{font-size:12px;font-weight:700;color:var(--dim)}
+  .pity-note.ready{color:var(--gold)}
+
+  /* batch + collection */
+  .section-title{margin:0 0 8px;font-size:14px;font-weight:900;letter-spacing:.02em;color:var(--dim)}
+  .batch{margin-top:16px}
+  .batch-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .mini-card{position:relative;width:calc(20% - 7px);min-width:58px;overflow:hidden;border-radius:8px;
+    min-height:0;box-shadow:0 1px 4px rgba(0,0,0,.18);outline:1px solid rgba(0,0,0,.1)}
+  .mini-card.signed{outline:2px solid #fbbf24}
+  .thumb{display:flex;align-items:center;aspect-ratio:460/670;background:#fdf2f8}
+  .thumb img{width:100%;height:100%;object-fit:contain}
+  .rarity-badge{display:inline-block;border-radius:999px;padding:2px 8px;font-family:var(--font-display);
+    font-size:11px;font-weight:800;letter-spacing:.03em;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .rarity-PR{background:linear-gradient(90deg,#fbbf24,#fde047);color:#78350f}
+  .rarity-ER{background:linear-gradient(90deg,#22d3ee,#7dd3fc);color:#082f49}
+  .rarity-R{background:linear-gradient(90deg,#d946ef,#f472b6);color:#fff}
+  .rarity-N{background:#cbd5e1;color:#334155}
+  .mini-card .rarity-badge{position:absolute;left:4px;bottom:4px}
+
+  .collection{margin-top:28px}
+  .collection-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px}
+  .collection-head h2{margin:0;font-family:var(--font-display);font-size:20px;font-weight:800}
+  .collection-head h2 small{margin-left:8px;font-size:14px;font-weight:700;color:var(--dim)}
+  .filters{display:flex;flex-wrap:wrap;gap:6px}
+  .filters button{border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;
+    background:var(--surface);color:var(--dim);outline:1px solid var(--border)}
+  .filters button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);
+    outline-color:transparent;box-shadow:0 2px 8px rgba(233,30,140,.35)}
+  .album{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  @media(min-width:640px){.album{grid-template-columns:repeat(6,1fr)}}
+  @media(min-width:1024px){.album{grid-template-columns:repeat(8,1fr)}}
+  .album-card{position:relative;overflow:hidden;border-radius:8px;min-height:0;background:#fdf2f8;
+    box-shadow:0 1px 3px rgba(0,0,0,.12);outline:1px solid rgba(0,0,0,.1)}
+  .album-card.has-signed{outline:2px solid #fbbf24}
+  .album-card img.unowned{opacity:.4;filter:grayscale(1)}
+  .album-id{position:absolute;left:4px;bottom:4px;border-radius:4px;background:rgba(0,0,0,.55);
+    padding:1px 4px;font-size:9px;font-weight:700;color:#fff}
+  .count-badge{position:absolute;top:4px;left:4px;border-radius:999px;padding:1px 6px;
+    font-size:10px;font-weight:900;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .count-badge.normal{background:#db2777}
+  .count-badge.signed-count{background:linear-gradient(90deg,#f59e0b,#eab308)}
+  .signed-mini{position:absolute;top:4px;right:4px;border-radius:999px;padding:1px 6px;
+    background:linear-gradient(90deg,#fbbf24,#fde047);color:#78350f;font-size:10px;font-weight:900;
+    box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .empty{margin-top:24px;text-align:center;font-size:14px;color:var(--dim)}
+
+  /* rules */
+  .rules{margin-top:28px;font-size:14px;line-height:1.65}
+  .rules h2{margin:0 0 6px;font-family:var(--font-display);font-size:16px;font-weight:800}
+  .rules ul{margin:0;padding-left:20px;color:var(--dim)}
+  .rules li{margin-top:4px}
+  .source{margin:12px 0 0;font-size:12px;color:var(--dim)}
+  .source a{font-weight:700;color:var(--accent);text-underline-offset:2px;
+    display:inline-block;padding:6px 0}
+  .reset-zone{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
+  .reset-zone .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .pill-btn{border-radius:999px;padding:6px 16px;font-size:14px;font-weight:700}
+  .pill-danger{background:#ef4444;color:#fff}
+  .pill-danger:disabled{opacity:.55}
+  .pill-ghost{background:var(--surface-alt);outline:1px solid var(--border)}
+  .pill-quiet{padding:6px 12px;color:var(--dim);outline:1px solid var(--border)}
+  .pill-quiet:disabled{opacity:.45}
+
+  /* modal */
+  .modal-backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:center;
+    justify-content:center;background:rgba(0,0,0,.7);padding:16px;backdrop-filter:blur(4px)}
+  .modal{width:100%;max-width:384px}
+  .modal-img{position:relative;overflow:hidden;border-radius:16px;box-shadow:0 25px 50px rgba(0,0,0,.5)}
+  .modal-img img{display:block;width:100%;max-height:68vh;object-fit:contain}
+  .modal-img img.unowned{opacity:.6;filter:grayscale(1)}
+  .modal-info{margin-top:12px;border-radius:16px;background:var(--surface);padding:16px;
+    box-shadow:0 20px 40px rgba(0,0,0,.35)}
+  .modal-info .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .modal-info .name{margin:0;font-family:var(--font-display);font-size:18px;font-weight:800}
+  .modal-info .name .signed-word{margin-left:8px;color:var(--gold)}
+  .modal-info .owned{margin:4px 0 0;font-size:14px;color:var(--dim)}
+  .modal-actions{margin-top:12px;display:flex;gap:8px}
+  .modal-actions button{flex:1;border-radius:999px;padding:8px 0;font-size:14px;font-weight:700;
+    background:var(--surface-alt);outline:1px solid var(--border)}
+  .modal-actions button[aria-pressed="true"].normal-on{background:var(--accent);
+    color:var(--on-accent);outline-color:transparent}
+  .modal-actions button[aria-pressed="true"].signed-on{
+    background:linear-gradient(90deg,#fbbf24,#fde047);color:#78350f;outline-color:transparent}
+
+  @media (prefers-reduced-motion:reduce){
+    .tray-card,.banner,.sparkle,.dots span,.shine span,.slot.active .lamp{animation:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="editions" role="group" aria-label="選擇彈數">
+    <button type="button" id="ed-E1" aria-pressed="false">一彈<small>E1</small></button>
+    <button type="button" id="ed-E2" aria-pressed="true">二彈<small>E2</small></button>
+  </div>
+
+  <section class="cabinet" aria-label="雙道出卡機台">
+    <div class="marquee">
+      <div class="dots" aria-hidden="true"></div>
+      <h1>アイカツ！アンコール<small id="marquee-edition">E2 カード排出</small></h1>
+    </div>
+    <div class="tray" id="tray">
+      <div class="glass" aria-hidden="true"></div>
+      <div class="slots">
+        <div class="slot" id="slot-left"><div class="mouth"></div><div class="lamp" aria-hidden="true"></div></div>
+        <div class="slot" id="slot-right"><div class="mouth"></div><div class="lamp" aria-hidden="true"></div></div>
+      </div>
+      <div class="floor" aria-hidden="true"></div>
+      <div class="floor-line" aria-hidden="true"></div>
+      <p class="tray-hint" id="tray-hint">按下抽卡，卡片會隨機從左道或右道掉出來</p>
+      <div id="tray-cards"></div>
+      <div id="banner-slot"></div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button type="button" class="draw-btn draw-1" id="draw-1">抽 1 張</button>
+    <button type="button" class="draw-btn draw-10" id="draw-10">10 連排出</button>
+    <button type="button" class="draw-btn draw-21" id="draw-21" aria-label="一次抽 21 張"></button>
+    <button type="button" class="sound-btn" id="sound-btn" aria-label="關閉音效" aria-pressed="true"></button>
+  </div>
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <section class="panel" aria-label="抽卡紀錄">
+    <div class="stats" id="stats"></div>
+    <p class="pity-title" id="pity-title"></p>
+    <div class="pity-rows" id="pity-rows"></div>
+  </section>
+
+  <section class="batch" id="batch-section" aria-label="本次結果" hidden>
+    <h2 class="section-title" id="batch-title"></h2>
+    <div class="batch-grid" id="batch-grid"></div>
+  </section>
+
+  <section class="collection" aria-label="卡片圖鑑">
+    <div class="collection-head">
+      <h2 id="album-title"></h2>
+      <div class="filters" role="group" aria-label="稀有度篩選" id="filters"></div>
+    </div>
+    <div id="album-slot"></div>
+  </section>
+
+  <section class="panel rules" aria-label="抽卡規則">
+    <h2>排出規則</h2>
+    <ul id="rules-list"></ul>
+    <p class="source">卡圖來源：<a id="source-link" target="_blank" rel="noreferrer"></a></p>
+    <div class="reset-zone" id="reset-zone"></div>
+  </section>
+</main>
+<div id="modal-slot"></div>
+<script>
+"use strict";
+/* Card catalogs from the official Aikatsu Encore card list:
+   E1 (1弾, series 629001) and E2 (2弾, series 629002), 85 cards each.
+   Signed versions exist only for the cards with signed images supplied by
+   the user: twelve E1 cards (PR E1-01..04 and E1-33..36, ER E1-30..32 and
+   E1-50) and fourteen E2 cards (PR E2-42..45 and E2-66..69, ER E2-18,
+   E2-40, E2-41, E2-64, E2-65 and E2-85). Every other card has no signed
+   version and is never shown with signed styling.
+   Image files live in the assets cards folder next to this file (196 files total). */
+var CARDS = [{"id":"E1-01","rarity":"PR","img":"assets/cards/E1-01_PR.webp","signedImg":"assets/cards/E1-01_PR_signed.jpg"},{"id":"E1-02","rarity":"PR","img":"assets/cards/E1-02_PR.webp","signedImg":"assets/cards/E1-02_PR_signed.jpg"},{"id":"E1-03","rarity":"PR","img":"assets/cards/E1-03_PR.webp","signedImg":"assets/cards/E1-03_PR_signed.jpg"},{"id":"E1-04","rarity":"PR","img":"assets/cards/E1-04_PR.webp","signedImg":"assets/cards/E1-04_PR_signed.jpg"},{"id":"E1-05","rarity":"R","img":"assets/cards/E1-05_R.webp"},{"id":"E1-06","rarity":"R","img":"assets/cards/E1-06_R.webp"},{"id":"E1-07","rarity":"R","img":"assets/cards/E1-07_R.webp"},{"id":"E1-08","rarity":"R","img":"assets/cards/E1-08_R.webp"},{"id":"E1-09","rarity":"R","img":"assets/cards/E1-09_R.webp"},{"id":"E1-10","rarity":"R","img":"assets/cards/E1-10_R.webp"},{"id":"E1-11","rarity":"R","img":"assets/cards/E1-11_R.webp"},{"id":"E1-12","rarity":"R","img":"assets/cards/E1-12_R.webp"},{"id":"E1-13","rarity":"R","img":"assets/cards/E1-13_R.webp"},{"id":"E1-14","rarity":"R","img":"assets/cards/E1-14_R.webp"},{"id":"E1-15","rarity":"R","img":"assets/cards/E1-15_R.webp"},{"id":"E1-16","rarity":"R","img":"assets/cards/E1-16_R.webp"},{"id":"E1-17","rarity":"R","img":"assets/cards/E1-17_R.webp"},{"id":"E1-18","rarity":"R","img":"assets/cards/E1-18_R.webp"},{"id":"E1-19","rarity":"R","img":"assets/cards/E1-19_R.webp"},{"id":"E1-20","rarity":"R","img":"assets/cards/E1-20_R.webp"},{"id":"E1-21","rarity":"N","img":"assets/cards/E1-21_N.webp"},{"id":"E1-22","rarity":"N","img":"assets/cards/E1-22_N.webp"},{"id":"E1-23","rarity":"N","img":"assets/cards/E1-23_N.webp"},{"id":"E1-24","rarity":"N","img":"assets/cards/E1-24_N.webp"},{"id":"E1-25","rarity":"N","img":"assets/cards/E1-25_N.webp"},{"id":"E1-26","rarity":"N","img":"assets/cards/E1-26_N.webp"},{"id":"E1-27","rarity":"N","img":"assets/cards/E1-27_N.webp"},{"id":"E1-28","rarity":"N","img":"assets/cards/E1-28_N.webp"},{"id":"E1-29","rarity":"N","img":"assets/cards/E1-29_N.webp"},{"id":"E1-30","rarity":"ER","img":"assets/cards/E1-30_ER.webp","signedImg":"assets/cards/E1-30_ER_signed.jpg"},{"id":"E1-31","rarity":"ER","img":"assets/cards/E1-31_ER.webp","signedImg":"assets/cards/E1-31_ER_signed.jpg"},{"id":"E1-32","rarity":"ER","img":"assets/cards/E1-32_ER.webp","signedImg":"assets/cards/E1-32_ER_signed.jpg"},{"id":"E1-33","rarity":"PR","img":"assets/cards/E1-33_PR.webp","signedImg":"assets/cards/E1-33_PR_signed.jpg"},{"id":"E1-34","rarity":"PR","img":"assets/cards/E1-34_PR.webp","signedImg":"assets/cards/E1-34_PR_signed.jpg"},{"id":"E1-35","rarity":"PR","img":"assets/cards/E1-35_PR.webp","signedImg":"assets/cards/E1-35_PR_signed.jpg"},{"id":"E1-36","rarity":"PR","img":"assets/cards/E1-36_PR.webp","signedImg":"assets/cards/E1-36_PR_signed.jpg"},{"id":"E1-37","rarity":"R","img":"assets/cards/E1-37_R.webp"},{"id":"E1-38","rarity":"R","img":"assets/cards/E1-38_R.webp"},{"id":"E1-39","rarity":"R","img":"assets/cards/E1-39_R.webp"},{"id":"E1-40","rarity":"R","img":"assets/cards/E1-40_R.webp"},{"id":"E1-41","rarity":"N","img":"assets/cards/E1-41_N.webp"},{"id":"E1-42","rarity":"N","img":"assets/cards/E1-42_N.webp"},{"id":"E1-43","rarity":"N","img":"assets/cards/E1-43_N.webp"},{"id":"E1-44","rarity":"N","img":"assets/cards/E1-44_N.webp"},{"id":"E1-45","rarity":"N","img":"assets/cards/E1-45_N.webp"},{"id":"E1-46","rarity":"N","img":"assets/cards/E1-46_N.webp"},{"id":"E1-47","rarity":"N","img":"assets/cards/E1-47_N.webp"},{"id":"E1-48","rarity":"N","img":"assets/cards/E1-48_N.webp"},{"id":"E1-49","rarity":"N","img":"assets/cards/E1-49_N.webp"},{"id":"E1-50","rarity":"ER","img":"assets/cards/E1-50_ER.webp","signedImg":"assets/cards/E1-50_ER_signed.jpg"},{"id":"E1-51","rarity":"PR","img":"assets/cards/E1-51_PR.webp"},{"id":"E1-52","rarity":"PR","img":"assets/cards/E1-52_PR.webp"},{"id":"E1-53","rarity":"R","img":"assets/cards/E1-53_R.webp"},{"id":"E1-54","rarity":"R","img":"assets/cards/E1-54_R.webp"},{"id":"E1-55","rarity":"R","img":"assets/cards/E1-55_R.webp"},{"id":"E1-56","rarity":"R","img":"assets/cards/E1-56_R.webp"},{"id":"E1-57","rarity":"R","img":"assets/cards/E1-57_R.webp"},{"id":"E1-58","rarity":"R","img":"assets/cards/E1-58_R.webp"},{"id":"E1-59","rarity":"R","img":"assets/cards/E1-59_R.webp"},{"id":"E1-60","rarity":"N","img":"assets/cards/E1-60_N.webp"},{"id":"E1-61","rarity":"N","img":"assets/cards/E1-61_N.webp"},{"id":"E1-62","rarity":"N","img":"assets/cards/E1-62_N.webp"},{"id":"E1-63","rarity":"N","img":"assets/cards/E1-63_N.webp"},{"id":"E1-64","rarity":"N","img":"assets/cards/E1-64_N.webp"},{"id":"E1-65","rarity":"N","img":"assets/cards/E1-65_N.webp"},{"id":"E1-66","rarity":"N","img":"assets/cards/E1-66_N.webp"},{"id":"E1-67","rarity":"N","img":"assets/cards/E1-67_N.webp"},{"id":"E1-68","rarity":"N","img":"assets/cards/E1-68_N.webp"},{"id":"E1-69","rarity":"N","img":"assets/cards/E1-69_N.webp"},{"id":"E1-70","rarity":"N","img":"assets/cards/E1-70_N.webp"},{"id":"E1-71","rarity":"PR","img":"assets/cards/E1-71_PR.webp"},{"id":"E1-72","rarity":"PR","img":"assets/cards/E1-72_PR.webp"},{"id":"E1-73","rarity":"PR","img":"assets/cards/E1-73_PR.webp"},{"id":"E1-74","rarity":"PR","img":"assets/cards/E1-74_PR.webp"},{"id":"E1-75","rarity":"PR","img":"assets/cards/E1-75_PR.webp"},{"id":"E1-76","rarity":"PR","img":"assets/cards/E1-76_PR.webp"},{"id":"E1-77","rarity":"PR","img":"assets/cards/E1-77_PR.webp"},{"id":"E1-78","rarity":"PR","img":"assets/cards/E1-78_PR.webp"},{"id":"E1-79","rarity":"PR","img":"assets/cards/E1-79_PR.webp"},{"id":"E1-80","rarity":"PR","img":"assets/cards/E1-80_PR.webp"},{"id":"E1-81","rarity":"PR","img":"assets/cards/E1-81_PR.webp"},{"id":"E1-82","rarity":"PR","img":"assets/cards/E1-82_PR.webp"},{"id":"E1-83","rarity":"N","img":"assets/cards/E1-83_N.webp"},{"id":"E1-84","rarity":"N","img":"assets/cards/E1-84_N.webp"},{"id":"E1-85","rarity":"N","img":"assets/cards/E1-85_N.webp"},{"id":"E2-01","rarity":"PR","img":"assets/cards/E2-01_PR.webp"},{"id":"E2-02","rarity":"PR","img":"assets/cards/E2-02_PR.webp"},{"id":"E2-03","rarity":"PR","img":"assets/cards/E2-03_PR.webp"},{"id":"E2-04","rarity":"R","img":"assets/cards/E2-04_R.webp"},{"id":"E2-05","rarity":"R","img":"assets/cards/E2-05_R.webp"},{"id":"E2-06","rarity":"R","img":"assets/cards/E2-06_R.webp"},{"id":"E2-07","rarity":"R","img":"assets/cards/E2-07_R.webp"},{"id":"E2-08","rarity":"R","img":"assets/cards/E2-08_R.webp"},{"id":"E2-09","rarity":"R","img":"assets/cards/E2-09_R.webp"},{"id":"E2-10","rarity":"R","img":"assets/cards/E2-10_R.webp"},{"id":"E2-11","rarity":"R","img":"assets/cards/E2-11_R.webp"},{"id":"E2-12","rarity":"R","img":"assets/cards/E2-12_R.webp"},{"id":"E2-13","rarity":"N","img":"assets/cards/E2-13_N.webp"},{"id":"E2-14","rarity":"N","img":"assets/cards/E2-14_N.webp"},{"id":"E2-15","rarity":"N","img":"assets/cards/E2-15_N.webp"},{"id":"E2-16","rarity":"N","img":"assets/cards/E2-16_N.webp"},{"id":"E2-17","rarity":"N","img":"assets/cards/E2-17_N.webp"},{"id":"E2-18","rarity":"ER","img":"assets/cards/E2-18_ER.webp","signedImg":"assets/cards/E2-18_ER_signed.jpg"},{"id":"E2-19","rarity":"PR","img":"assets/cards/E2-19_PR.webp"},{"id":"E2-20","rarity":"PR","img":"assets/cards/E2-20_PR.webp"},{"id":"E2-21","rarity":"R","img":"assets/cards/E2-21_R.webp"},{"id":"E2-22","rarity":"R","img":"assets/cards/E2-22_R.webp"},{"id":"E2-23","rarity":"R","img":"assets/cards/E2-23_R.webp"},{"id":"E2-24","rarity":"R","img":"assets/cards/E2-24_R.webp"},{"id":"E2-25","rarity":"R","img":"assets/cards/E2-25_R.webp"},{"id":"E2-26","rarity":"R","img":"assets/cards/E2-26_R.webp"},{"id":"E2-27","rarity":"R","img":"assets/cards/E2-27_R.webp"},{"id":"E2-28","rarity":"R","img":"assets/cards/E2-28_R.webp"},{"id":"E2-29","rarity":"R","img":"assets/cards/E2-29_R.webp"},{"id":"E2-30","rarity":"R","img":"assets/cards/E2-30_R.webp"},{"id":"E2-31","rarity":"N","img":"assets/cards/E2-31_N.webp"},{"id":"E2-32","rarity":"N","img":"assets/cards/E2-32_N.webp"},{"id":"E2-33","rarity":"N","img":"assets/cards/E2-33_N.webp"},{"id":"E2-34","rarity":"N","img":"assets/cards/E2-34_N.webp"},{"id":"E2-35","rarity":"N","img":"assets/cards/E2-35_N.webp"},{"id":"E2-36","rarity":"N","img":"assets/cards/E2-36_N.webp"},{"id":"E2-37","rarity":"N","img":"assets/cards/E2-37_N.webp"},{"id":"E2-38","rarity":"N","img":"assets/cards/E2-38_N.webp"},{"id":"E2-39","rarity":"N","img":"assets/cards/E2-39_N.webp"},{"id":"E2-40","rarity":"ER","img":"assets/cards/E2-40_ER.webp","signedImg":"assets/cards/E2-40_ER_signed.jpg"},{"id":"E2-41","rarity":"ER","img":"assets/cards/E2-41_ER.webp","signedImg":"assets/cards/E2-41_ER_signed.jpg"},{"id":"E2-42","rarity":"PR","img":"assets/cards/E2-42_PR.webp","signedImg":"assets/cards/E2-42_PR_signed.jpg"},{"id":"E2-43","rarity":"PR","img":"assets/cards/E2-43_PR.webp","signedImg":"assets/cards/E2-43_PR_signed.jpg"},{"id":"E2-44","rarity":"PR","img":"assets/cards/E2-44_PR.webp","signedImg":"assets/cards/E2-44_PR_signed.jpg"},{"id":"E2-45","rarity":"PR","img":"assets/cards/E2-45_PR.webp","signedImg":"assets/cards/E2-45_PR_signed.jpg"},{"id":"E2-46","rarity":"PR","img":"assets/cards/E2-46_PR.webp"},{"id":"E2-47","rarity":"PR","img":"assets/cards/E2-47_PR.webp"},{"id":"E2-48","rarity":"PR","img":"assets/cards/E2-48_PR.webp"},{"id":"E2-49","rarity":"R","img":"assets/cards/E2-49_R.webp"},{"id":"E2-50","rarity":"R","img":"assets/cards/E2-50_R.webp"},{"id":"E2-51","rarity":"R","img":"assets/cards/E2-51_R.webp"},{"id":"E2-52","rarity":"R","img":"assets/cards/E2-52_R.webp"},{"id":"E2-53","rarity":"R","img":"assets/cards/E2-53_R.webp"},{"id":"E2-54","rarity":"R","img":"assets/cards/E2-54_R.webp"},{"id":"E2-55","rarity":"N","img":"assets/cards/E2-55_N.webp"},{"id":"E2-56","rarity":"N","img":"assets/cards/E2-56_N.webp"},{"id":"E2-57","rarity":"N","img":"assets/cards/E2-57_N.webp"},{"id":"E2-58","rarity":"N","img":"assets/cards/E2-58_N.webp"},{"id":"E2-59","rarity":"N","img":"assets/cards/E2-59_N.webp"},{"id":"E2-60","rarity":"N","img":"assets/cards/E2-60_N.webp"},{"id":"E2-61","rarity":"N","img":"assets/cards/E2-61_N.webp"},{"id":"E2-62","rarity":"N","img":"assets/cards/E2-62_N.webp"},{"id":"E2-63","rarity":"N","img":"assets/cards/E2-63_N.webp"},{"id":"E2-64","rarity":"ER","img":"assets/cards/E2-64_ER.webp","signedImg":"assets/cards/E2-64_ER_signed.jpg"},{"id":"E2-65","rarity":"ER","img":"assets/cards/E2-65_ER.webp","signedImg":"assets/cards/E2-65_ER_signed.jpg"},{"id":"E2-66","rarity":"PR","img":"assets/cards/E2-66_PR.webp","signedImg":"assets/cards/E2-66_PR_signed.jpg"},{"id":"E2-67","rarity":"PR","img":"assets/cards/E2-67_PR.webp","signedImg":"assets/cards/E2-67_PR_signed.jpg"},{"id":"E2-68","rarity":"PR","img":"assets/cards/E2-68_PR.webp","signedImg":"assets/cards/E2-68_PR_signed.jpg"},{"id":"E2-69","rarity":"PR","img":"assets/cards/E2-69_PR.webp","signedImg":"assets/cards/E2-69_PR_signed.jpg"},{"id":"E2-70","rarity":"PR","img":"assets/cards/E2-70_PR.webp"},{"id":"E2-71","rarity":"PR","img":"assets/cards/E2-71_PR.webp"},{"id":"E2-72","rarity":"PR","img":"assets/cards/E2-72_PR.webp"},{"id":"E2-73","rarity":"R","img":"assets/cards/E2-73_R.webp"},{"id":"E2-74","rarity":"R","img":"assets/cards/E2-74_R.webp"},{"id":"E2-75","rarity":"R","img":"assets/cards/E2-75_R.webp"},{"id":"E2-76","rarity":"R","img":"assets/cards/E2-76_R.webp"},{"id":"E2-77","rarity":"R","img":"assets/cards/E2-77_R.webp"},{"id":"E2-78","rarity":"R","img":"assets/cards/E2-78_R.webp"},{"id":"E2-79","rarity":"N","img":"assets/cards/E2-79_N.webp"},{"id":"E2-80","rarity":"N","img":"assets/cards/E2-80_N.webp"},{"id":"E2-81","rarity":"N","img":"assets/cards/E2-81_N.webp"},{"id":"E2-82","rarity":"N","img":"assets/cards/E2-82_N.webp"},{"id":"E2-83","rarity":"N","img":"assets/cards/E2-83_N.webp"},{"id":"E2-84","rarity":"N","img":"assets/cards/E2-84_N.webp"},{"id":"E2-85","rarity":"ER","img":"assets/cards/E2-85_ER.webp","signedImg":"assets/cards/E2-85_ER_signed.jpg"}];
+
+var EDITION_LABEL = { E1: "一彈", E2: "二彈" };
+var EDITION_SOURCE = {
+  E1: "https://dcd.aikatsu.com/encore/cardlist/?search=true&series=629001&display=1&sort=1",
+  E2: "https://dcd.aikatsu.com/encore/cardlist/?search=true&series=629002&display=1&sort=1"
+};
+var CARD_BY_ID = {};
+var CARDS_BY_EDITION = { E1: [], E2: [] };
+CARDS.forEach(function (card) {
+  CARD_BY_ID[card.id] = card;
+  CARDS_BY_EDITION[card.id.slice(0, 2)].push(card);
+});
+
+/* Draw rules (identical to the original):
+   - Each card drops from a random lane (left or right), never fixed.
+   - The two lanes are counted separately: each lane produces exactly 5
+     non-slot cards, then its 6th card is the PR slot (PR or ER, picked
+     uniformly from the edition's PR + ER cards). No early slot, so a lane
+     never produces PR-slot cards back to back; ER resets pity like PR.
+   - Signed cards are a variant of the PR slot, roughly 1 per 100 cards
+     overall; only the cards with a signed image can be signed, and their
+     chance is scaled up to keep the overall rate.
+   - Non-slot rarity split: R 44/94 vs N 50/94. Duplicates allowed. */
+var PITY_LIMIT = 5;
+var SIGNED_CHANCE_OF_SLOT = 0.06;
+var R_SHARE_OF_NON_SLOT = 44 / 94;
+
+var POOLS = {};
+var SIGNED_IDS = {};
+["E1", "E2"].forEach(function (edition) {
+  var pool = { PR: [], ER: [], R: [], N: [] };
+  var signed = {};
+  CARDS_BY_EDITION[edition].forEach(function (card) {
+    pool[card.rarity].push(card.id);
+    if (card.signedImg) signed[card.id] = true;
+  });
+  POOLS[edition] = pool;
+  SIGNED_IDS[edition] = signed;
+});
+
+/* Records live in this browser's localStorage (GitHub Pages has no
+   backend), kept separately per edition. */
+var STORAGE_KEY = "aikatsu-encore-gacha-v1";
+
+function emptyEditionState() {
+  return {
+    total: 0, prCount: 0, erCount: 0, signedCount: 0,
+    pityLeft: 0, pityRight: 0, collection: {}
+  };
+}
+function loadRecords() {
+  var records = { E1: emptyEditionState(), E2: emptyEditionState() };
+  try {
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return records;
+    var parsed = JSON.parse(raw);
+    ["E1", "E2"].forEach(function (edition) {
+      var saved = parsed && parsed[edition];
+      if (!saved || typeof saved !== "object") return;
+      var state = records[edition];
+      ["total", "prCount", "erCount", "signedCount", "pityLeft", "pityRight"].forEach(function (key) {
+        if (typeof saved[key] === "number" && isFinite(saved[key]) && saved[key] >= 0) {
+          state[key] = Math.floor(saved[key]);
+        }
+      });
+      state.pityLeft = Math.min(state.pityLeft, PITY_LIMIT);
+      state.pityRight = Math.min(state.pityRight, PITY_LIMIT);
+      if (saved.collection && typeof saved.collection === "object") {
+        Object.keys(saved.collection).forEach(function (cardId) {
+          var entry = saved.collection[cardId];
+          if (!CARD_BY_ID[cardId] || cardId.slice(0, 2) !== edition) return;
+          if (!entry || typeof entry.count !== "number" || entry.count <= 0) return;
+          var signedCount = typeof entry.signedCount === "number" ? Math.floor(entry.signedCount) : 0;
+          /* A signed count is only kept for cards that have a signed version. */
+          if (!CARD_BY_ID[cardId].signedImg) signedCount = 0;
+          state.collection[cardId] = {
+            count: Math.floor(entry.count),
+            signedCount: Math.max(0, Math.min(signedCount, Math.floor(entry.count)))
+          };
+        });
+      }
+    });
+  } catch (e) { /* corrupted or unavailable storage: start fresh */ }
+  return records;
+}
+var records = loadRecords();
+function saveRecords() {
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
+}
+
+function pick(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+/* Draw `count` cards for an edition, updating and saving its record. */
+function drawCards(edition, count) {
+  var pool = POOLS[edition];
+  var slotPool = pool.PR.map(function (cardId) { return { cardId: cardId, rarity: "PR" }; })
+    .concat(pool.ER.map(function (cardId) { return { cardId: cardId, rarity: "ER" }; }));
+  var signedIds = SIGNED_IDS[edition];
+  var signedTotal = Object.keys(signedIds).length;
+  var state = records[edition];
+  var pity = { left: state.pityLeft, right: state.pityRight };
+  var drawn = [];
+  for (var i = 0; i < count; i += 1) {
+    var lane = Math.random() < 0.5 ? "left" : "right";
+    var cardId, rarity, signed = false;
+    if (pity[lane] >= PITY_LIMIT) {
+      var hit = pick(slotPool);
+      cardId = hit.cardId;
+      rarity = hit.rarity;
+      signed = !!signedIds[cardId] &&
+        Math.random() < (SIGNED_CHANCE_OF_SLOT * slotPool.length) / signedTotal;
+      pity[lane] = 0;
+    } else {
+      rarity = Math.random() < R_SHARE_OF_NON_SLOT ? "R" : "N";
+      cardId = pick(pool[rarity]);
+      pity[lane] += 1;
+    }
+    drawn.push({ cardId: cardId, rarity: rarity, signed: signed, lane: lane });
+  }
+  drawn.forEach(function (card) {
+    state.total += 1;
+    if (card.rarity === "PR") state.prCount += 1;
+    if (card.rarity === "ER") state.erCount += 1;
+    if (card.signed) state.signedCount += 1;
+    var entry = state.collection[card.cardId] || { count: 0, signedCount: 0 };
+    entry.count += 1;
+    if (card.signed) entry.signedCount += 1;
+    state.collection[card.cardId] = entry;
+  });
+  state.pityLeft = pity.left;
+  state.pityRight = pity.right;
+  saveRecords();
+  return drawn;
+}
+</script>
+<script>
+"use strict";
+(function () {
+  var DROP_STAGGER_MS = 480;
+  var DROP_LAND_MS = 500;
+  var FAN_X = [4.5, 1, 8, 2.5, 9.5, 0];
+  var FAN_Y = [16, 28, 8, 36, 20, 44];
+
+  var edition = "E2";
+  var batch = null;
+  var batchId = 0;
+  var landedCount = 0;
+  var dropping = false;
+  var droppingCount = null;
+  var staggerMs = DROP_STAGGER_MS;
+  var filter = "ALL";
+  var soundOn = true;
+  var confirmReset = false;
+  var selected = null;
+  var timeouts = [];
+  var audioCtx = null;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function state() { return records[edition]; }
+  function cardSrc(def, signed) {
+    return signed && def.signedImg ? def.signedImg : def.img;
+  }
+  function hashSeed(text) {
+    var h = 0;
+    for (var i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function trayPlacement(card, index, laneOrdinal) {
+    var seed = hashSeed(card.cardId + "-" + index);
+    var jitterX = ((seed % 5) - 2) * 0.4;
+    var jitterY = (seed >> 4) % 4;
+    var rotation = ((seed >> 6) % 11) - 5;
+    var fan = laneOrdinal % FAN_X.length;
+    return {
+      left: (card.lane === "left" ? 2 : 50) + FAN_X[fan] + jitterX,
+      bottom: FAN_Y[fan] + jitterY,
+      rotation: rotation
+    };
+  }
+  function preloadImage(src) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { resolve(); };
+      img.onerror = function () { resolve(); };
+      img.src = src;
+      if (img.complete) resolve();
+    });
+  }
+  function sparkleSvg(size, className, delayMs) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("aria-hidden", "true");
+    if (className) svg.setAttribute("class", className);
+    if (delayMs) svg.style.animationDelay = delayMs + "ms";
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z");
+    path.setAttribute("fill", "currentColor");
+    svg.appendChild(path);
+    return svg;
+  }
+  function signedOverlay(large) {
+    var overlay = el("span", "signed-overlay");
+    overlay.appendChild(el("span", "signed-tag" + (large ? " large" : ""), "簽名"));
+    return overlay;
+  }
+  function rarityBadge(rarity) {
+    return el("span", "rarity-badge rarity-" + rarity, rarity);
+  }
+  function schedule(fn, ms) { timeouts.push(window.setTimeout(fn, ms)); }
+
+  /* ---------- sound ---------- */
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, delayMs, durMs, gainValue, type) {
+    if (!audioCtx || !soundOn) return;
+    var start = audioCtx.currentTime + delayMs / 1000;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(gainValue, start);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + durMs / 1000);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + durMs / 1000 + 0.02);
+  }
+  function playLand(card) {
+    tone(190, 0, 90, 0.1, "triangle");
+    tone(120, 10, 110, 0.07, "triangle");
+    if (card.signed) {
+      [1046, 1318, 1568, 2093, 2637].forEach(function (f, i) { tone(f, 60 + i * 85, 420, 0.07); });
+      if (navigator.vibrate) navigator.vibrate([70, 40, 130]);
+    } else if (card.rarity === "PR") {
+      [1318, 1568, 2093].forEach(function (f, i) { tone(f, 50 + i * 80, 340, 0.07); });
+      if (navigator.vibrate) navigator.vibrate(45);
+    } else if (card.rarity === "ER") {
+      [988, 1318].forEach(function (f, i) { tone(f, 50 + i * 80, 280, 0.06); });
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function renderEditions() {
+    ["E1", "E2"].forEach(function (ed) {
+      var btn = $("ed-" + ed);
+      btn.setAttribute("aria-pressed", edition === ed ? "true" : "false");
+      btn.disabled = dropping;
+    });
+    $("marquee-edition").textContent = edition + " カード排出";
+  }
+  function renderControls() {
+    [[1, "draw-1", "抽 1 張"], [10, "draw-10", "10 連排出"], [21, "draw-21", "21 連排出"]]
+      .forEach(function (spec) {
+        var btn = $(spec[1]);
+        btn.disabled = dropping;
+        var label = dropping && droppingCount === spec[0] ? "排出中…" : spec[2];
+        if (spec[0] === 21) {
+          btn.textContent = "";
+          var s1 = sparkleSvg(14, "sparkle", 0);
+          s1.style.top = "4px"; s1.style.left = "6px"; s1.style.color = "#fef08a";
+          var s2 = sparkleSvg(12, "sparkle", 300);
+          s2.style.right = "6px"; s2.style.bottom = "4px"; s2.style.color = "#fef9c3";
+          btn.appendChild(s1);
+          btn.appendChild(document.createTextNode(label));
+          btn.appendChild(s2);
+        } else {
+          btn.textContent = label;
+        }
+      });
+    var soundBtn = $("sound-btn");
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundBtn.setAttribute("aria-label", soundOn ? "關閉音效" : "開啟音效");
+    soundBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none" />' +
+      (soundOn
+        ? '<path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.4 5.6a9 9 0 0 1 0 12.8" />'
+        : '<path d="m16 9 5 6" /><path d="m21 9-5 6" />') +
+      "</svg>";
+  }
+  function ownedTypes() { return Object.keys(state().collection).length; }
+  function signedTypes() {
+    return Object.keys(state().collection).filter(function (id) {
+      return state().collection[id].signedCount > 0;
+    }).length;
+  }
+  function renderStats() {
+    var data = state();
+    var stats = [
+      ["總抽數", data.total], ["PR", data.prCount], ["ER", data.erCount],
+      ["簽名卡", data.signedCount], ["收集", ownedTypes() + "/85"]
+    ];
+    var box = $("stats");
+    box.textContent = "";
+    stats.forEach(function (stat) {
+      var cell = el("div");
+      cell.appendChild(el("p", "value", String(stat[1])));
+      cell.appendChild(el("p", "label", stat[0]));
+      box.appendChild(cell);
+    });
+    $("pity-title").textContent =
+      EDITION_LABEL[edition] + " PR 卡位保底（左右兩道分開計算，ER 也算 PR 卡位）";
+    var rows = $("pity-rows");
+    rows.textContent = "";
+    [["左道", data.pityLeft], ["右道", data.pityRight]].forEach(function (spec) {
+      var label = spec[0], pity = spec[1];
+      var row = el("div", "pity-row");
+      row.appendChild(el("span", "lane-name", label));
+      var dots = el("span", "pity-dots");
+      dots.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < 5; i += 1) {
+        dots.appendChild(el("span", i < pity ? "on" : ""));
+      }
+      row.appendChild(dots);
+      row.appendChild(el("span", "pity-note" + (pity >= 5 ? " ready" : ""),
+        pity >= 5
+          ? label + "下一張必出 PR 卡位（PR 或 ER）！"
+          : "連續 " + pity + " 張未出，再 " + (5 - pity) + " 張後下一張必出"));
+      rows.appendChild(row);
+    });
+  }
+  function openSelected(cardId, signed, signedAvailable) {
+    selected = { cardId: cardId, signed: signed, signedAvailable: signedAvailable };
+    renderModal();
+  }
+  function renderBatch() {
+    var section = $("batch-section");
+    if (!batch || landedCount === 0) { section.hidden = true; return; }
+    section.hidden = false;
+    $("batch-title").textContent = "本次結果（" + landedCount + "/" + batch.length + "）";
+    var grid = $("batch-grid");
+    grid.textContent = "";
+    batch.slice(0, landedCount).forEach(function (card) {
+      var def = CARD_BY_ID[card.cardId];
+      if (!def) return;
+      var btn = el("button", "mini-card" + (card.signed ? " signed" : ""));
+      btn.type = "button";
+      btn.setAttribute("aria-label",
+        "查看 " + card.cardId + " " + card.rarity + (card.signed ? " 簽名卡" : ""));
+      var thumb = el("span", "thumb");
+      var img = el("img");
+      img.src = cardSrc(def, card.signed);
+      img.alt = card.cardId + " " + card.rarity + (card.signed ? " 簽名版" : "");
+      thumb.appendChild(img);
+      btn.appendChild(thumb);
+      if (card.signed) btn.appendChild(signedOverlay(false));
+      btn.appendChild(rarityBadge(card.rarity));
+      btn.addEventListener("click", function () {
+        openSelected(card.cardId, card.signed, card.signed);
+      });
+      grid.appendChild(btn);
+    });
+  }
+  function renderAlbum() {
+    var cards = CARDS_BY_EDITION[edition];
+    var signedTotal = cards.filter(function (c) { return c.signedImg; }).length;
+    var title = $("album-title");
+    title.textContent = "";
+    title.appendChild(document.createTextNode(EDITION_LABEL[edition] + "圖鑑"));
+    title.appendChild(el("small", "",
+      ownedTypes() + "/85 · 簽名 " + signedTypes() + "/" + signedTotal));
+
+    var filtersBox = $("filters");
+    filtersBox.textContent = "";
+    [["ALL", "全部"], ["PR", "PR"], ["ER", "ER"], ["R", "R"], ["N", "N"], ["SIGNED", "簽名"]]
+      .forEach(function (spec) {
+        var btn = el("button", "", spec[1]);
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", filter === spec[0] ? "true" : "false");
+        btn.addEventListener("click", function () { filter = spec[0]; renderAlbum(); });
+        filtersBox.appendChild(btn);
+      });
+
+    var collection = state().collection;
+    var visible = cards.filter(function (card) {
+      if (filter === "ALL") return true;
+      if (filter === "SIGNED") return (collection[card.id] || {}).signedCount > 0;
+      return card.rarity === filter;
+    });
+    var slot = $("album-slot");
+    slot.textContent = "";
+    if (visible.length === 0) {
+      slot.appendChild(el("p", "empty",
+        filter === "SIGNED"
+          ? (edition === "E1"
+              ? "還沒有抽到簽名卡，一彈只有那 12 張有簽名版喔"
+              : "還沒有抽到簽名卡，二彈只有那 14 張有簽名版喔")
+          : "這裡還沒有卡片"));
+      return;
+    }
+    var grid = el("div", "album");
+    visible.forEach(function (card) {
+      var owned = collection[card.id];
+      var hasSigned = !!owned && owned.signedCount > 0;
+      var signedView = filter === "SIGNED";
+      var btn = el("button", "album-card" + (hasSigned ? " has-signed" : ""));
+      btn.type = "button";
+      btn.setAttribute("aria-label", signedView
+        ? card.id + " " + card.rarity + " 簽名版已收集 " + (owned ? owned.signedCount : 0) + " 張"
+        : card.id + " " + card.rarity +
+          (owned ? " 已收集 " + owned.count + " 張" : " 未收集") +
+          (hasSigned ? " 有簽名版" : ""));
+      var thumb = el("span", "thumb");
+      var img = el("img", owned ? "" : "unowned");
+      img.src = cardSrc(card, hasSigned && signedView);
+      img.alt = card.id + " " + card.rarity + (hasSigned && signedView ? " 簽名版" : "");
+      img.loading = "lazy";
+      thumb.appendChild(img);
+      btn.appendChild(thumb);
+      if (hasSigned && signedView) btn.appendChild(signedOverlay(false));
+      btn.appendChild(el("span", "album-id", card.id));
+      if (signedView && owned) {
+        /* Signed album counts signed copies only, never normal + signed. */
+        btn.appendChild(el("span", "count-badge signed-count", "簽 ×" + owned.signedCount));
+      } else if (owned && owned.count > 1) {
+        btn.appendChild(el("span", "count-badge normal", "×" + owned.count));
+      }
+      if (hasSigned && !signedView) btn.appendChild(el("span", "signed-mini", "簽"));
+      btn.addEventListener("click", function () {
+        openSelected(card.id, signedView && hasSigned, hasSigned);
+      });
+      grid.appendChild(btn);
+    });
+    slot.appendChild(grid);
+  }
+  function renderRules() {
+    var list = $("rules-list");
+    list.textContent = "";
+    [
+      "一彈、二彈排出規則相同（簽名版範圍見下），紀錄、保底和圖鑑分開計算。",
+      "ER 也算 PR 卡位：左右兩道分開計算，每道固定先出 5 張非 PR/ER，第 6 張必出 PR 卡位（可能是 PR 也可能是 ER），不會提前出，所以同一道不會連續出 PR/ER；出卡位後該道重新計算。",
+      "運氣最差時兩道各累積 5 張，最多連續 10 張沒出 PR/ER，第 11 張必出 PR 卡位。",
+      "PR 卡位整體約每 6 張出 1 張（每道各自每 6 張 1 張）；簽名卡整體約每 100 張出 1 張。",
+      edition === "E1"
+        ? "一彈的簽名版只有 12 張（PR：E1-01～04、E1-33～36；ER：E1-30～32、E1-50），抽到簽名版直接顯示簽名卡圖；其他 PR／ER 沒有簽名版。"
+        : "二彈的簽名版只有 14 張（PR：E2-42～45、E2-66～69；ER：E2-18、E2-40、E2-41、E2-64、E2-65、E2-85），抽到簽名版直接顯示簽名卡圖；沒在上面的卡沒有簽名版。",
+      "每張卡隨機從左道或右道掉出，不固定哪一道。",
+      "PR 卡位以外依 R / N 稀有度隨機排出，卡片可以重複。"
+    ].forEach(function (text) { list.appendChild(el("li", "", text)); });
+    var link = $("source-link");
+    link.href = EDITION_SOURCE[edition];
+    link.textContent = "アイカツ！アンコール官方卡表（" + edition + "）";
+    renderReset();
+  }
+  function renderReset() {
+    var zone = $("reset-zone");
+    zone.textContent = "";
+    if (confirmReset) {
+      var row = el("div", "row");
+      row.appendChild(el("span", "",
+        "確定要清空" + EDITION_LABEL[edition] + "的紀錄和圖鑑嗎？另一彈不受影響。"));
+      row.firstChild.style.fontSize = "14px";
+      row.firstChild.style.fontWeight = "700";
+      var yes = el("button", "pill-btn pill-danger", "確定清空");
+      yes.type = "button";
+      yes.disabled = dropping;
+      yes.addEventListener("click", function () {
+        records[edition] = emptyEditionState();
+        saveRecords();
+        batch = null;
+        landedCount = 0;
+        confirmReset = false;
+        renderAll();
+      });
+      var no = el("button", "pill-btn pill-ghost", "取消");
+      no.type = "button";
+      no.addEventListener("click", function () { confirmReset = false; renderReset(); });
+      row.appendChild(yes);
+      row.appendChild(no);
+      zone.appendChild(row);
+    } else {
+      var btn = el("button", "pill-btn pill-quiet", "清空" + EDITION_LABEL[edition] + "紀錄");
+      btn.type = "button";
+      btn.disabled = dropping || state().total === 0;
+      btn.addEventListener("click", function () { confirmReset = true; renderReset(); });
+      zone.appendChild(btn);
+    }
+  }
+  function renderModal() {
+    var slot = $("modal-slot");
+    slot.textContent = "";
+    if (!selected) return;
+    var def = CARD_BY_ID[selected.cardId];
+    if (!def) return;
+    var owned = state().collection[selected.cardId];
+    var backdrop = el("div", "modal-backdrop");
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", def.id + " " + def.rarity + " 卡片詳情");
+    backdrop.addEventListener("click", function () { selected = null; renderModal(); });
+    var modal = el("div", "modal");
+    modal.addEventListener("click", function (e) { e.stopPropagation(); });
+
+    var imgBox = el("div", "modal-img");
+    var img = el("img", owned ? "" : "unowned");
+    img.src = cardSrc(def, selected.signed);
+    img.alt = def.id + " " + def.rarity + (selected.signed ? " 簽名版" : "");
+    imgBox.appendChild(img);
+    if (selected.signed) imgBox.appendChild(signedOverlay(true));
+    modal.appendChild(imgBox);
+
+    var info = el("div", "modal-info");
+    var head = el("div", "head");
+    var name = el("p", "name");
+    name.appendChild(document.createTextNode(def.id));
+    if (selected.signed) name.appendChild(el("span", "signed-word", "簽名版"));
+    head.appendChild(name);
+    head.appendChild(rarityBadge(def.rarity));
+    info.appendChild(head);
+    info.appendChild(el("p", "owned", owned
+      ? (owned.signedCount > 0
+          ? "一般版 " + (owned.count - owned.signedCount) + " 張 · 簽名版 " + owned.signedCount + " 張"
+          : "已收集 " + owned.count + " 張")
+      : "尚未收集"));
+
+    var actions = el("div", "modal-actions");
+    if (selected.signedAvailable || (owned && owned.signedCount > 0)) {
+      var normalBtn = el("button", "normal-on", "一般版");
+      normalBtn.type = "button";
+      normalBtn.setAttribute("aria-pressed", selected.signed ? "false" : "true");
+      normalBtn.addEventListener("click", function () {
+        selected = { cardId: selected.cardId, signed: false, signedAvailable: selected.signedAvailable };
+        renderModal();
+      });
+      var signedBtn = el("button", "signed-on", "簽名版");
+      signedBtn.type = "button";
+      signedBtn.setAttribute("aria-pressed", selected.signed ? "true" : "false");
+      signedBtn.addEventListener("click", function () {
+        selected = { cardId: selected.cardId, signed: true, signedAvailable: selected.signedAvailable };
+        renderModal();
+      });
+      actions.appendChild(normalBtn);
+      actions.appendChild(signedBtn);
+    }
+    var closeBtn = el("button", "", "關閉");
+    closeBtn.type = "button";
+    closeBtn.addEventListener("click", function () { selected = null; renderModal(); });
+    actions.appendChild(closeBtn);
+    info.appendChild(actions);
+    modal.appendChild(info);
+    backdrop.appendChild(modal);
+    slot.appendChild(backdrop);
+  }
+  function renderTray() {
+    var box = $("tray-cards");
+    box.textContent = "";
+    $("tray-hint").hidden = !!batch;
+    if (!batch) return;
+    var counts = { left: 0, right: 0 };
+    var ordinals = batch.map(function (card) { return counts[card.lane]++; });
+    batch.forEach(function (card, i) {
+      var def = CARD_BY_ID[card.cardId];
+      if (!def) return;
+      var place = trayPlacement(card, i, ordinals[i]);
+      var landed = i < landedCount;
+      var btn = el("button", "tray-card");
+      btn.type = "button";
+      btn.dataset.index = String(i);
+      btn.setAttribute("aria-label",
+        "查看 " + card.cardId + " " + card.rarity + (card.signed ? " 簽名卡" : ""));
+      if (!landed) btn.setAttribute("aria-hidden", "true");
+      btn.tabIndex = landed ? 0 : -1;
+      btn.style.left = place.left + "%";
+      btn.style.bottom = place.bottom + "px";
+      btn.style.zIndex = String(10 + i);
+      btn.style.pointerEvents = landed ? "auto" : "none";
+      btn.style.animationDelay = i * staggerMs + "ms";
+      btn.style.setProperty("--drop-rot-from", (place.rotation - 6) + "deg");
+      btn.style.setProperty("--drop-rot-to", place.rotation + "deg");
+      var frame = el("span", "card-frame");
+      var img = el("img");
+      img.src = cardSrc(def, card.signed);
+      img.alt = card.cardId + " " + card.rarity + (card.signed ? " 簽名版" : "");
+      img.draggable = false;
+      frame.appendChild(img);
+      if (card.signed) frame.appendChild(signedOverlay(false));
+      if (card.rarity === "PR") {
+        var shine = el("span", "shine");
+        shine.appendChild(el("span"));
+        frame.appendChild(shine);
+      }
+      btn.appendChild(frame);
+      btn.addEventListener("click", function () {
+        openSelected(card.cardId, card.signed, card.signed);
+      });
+      box.appendChild(btn);
+    });
+  }
+  function updateTrayLanded() {
+    var cards = $("tray-cards").children;
+    for (var i = 0; i < cards.length; i += 1) {
+      var landed = i < landedCount;
+      cards[i].style.pointerEvents = landed ? "auto" : "none";
+      cards[i].tabIndex = landed ? 0 : -1;
+      if (landed) cards[i].removeAttribute("aria-hidden");
+    }
+  }
+  function showBanner(kind, key) {
+    var slot = $("banner-slot");
+    slot.textContent = "";
+    if (!kind) return;
+    var wrap = el("div", "banner-wrap");
+    wrap.setAttribute("role", "status");
+    var banner = el("div", "banner " + kind.toLowerCase());
+    banner.dataset.key = String(key);
+    var s1 = sparkleSvg(28, "sparkle", 0);
+    s1.style.top = "-12px"; s1.style.left = "-12px";
+    var s2 = sparkleSvg(24, "sparkle", 200);
+    s2.style.right = "-12px"; s2.style.bottom = "-12px"; s2.style.color = "#fef9c3";
+    banner.appendChild(s1);
+    banner.appendChild(el("span", "big",
+      kind === "SIGNED" ? "簽名卡！" : kind + "！"));
+    if (kind === "SIGNED") banner.appendChild(el("span", "sub", "サイン入り"));
+    banner.appendChild(s2);
+    wrap.appendChild(banner);
+    slot.appendChild(wrap);
+  }
+  function setActiveLane(lane) {
+    $("slot-left").className = "slot" + (lane === "left" ? " active" : "");
+    $("slot-right").className = "slot" + (lane === "right" ? " active" : "");
+  }
+  function renderAll() {
+    renderEditions();
+    renderControls();
+    renderStats();
+    renderTray();
+    renderBatch();
+    renderAlbum();
+    renderRules();
+    renderModal();
+  }
+
+  /* ---------- actions ---------- */
+  function startDraw(count) {
+    if (dropping) return;
+    ensureAudio();
+    $("error").hidden = true;
+    showBanner(null);
+    dropping = true;
+    droppingCount = count;
+    renderEditions();
+    renderControls();
+    renderReset();
+
+    var drawn;
+    try {
+      drawn = drawCards(edition, count);
+    } catch (e) {
+      dropping = false;
+      droppingCount = null;
+      setActiveLane(null);
+      var error = $("error");
+      error.textContent = "抽卡失敗，請再試一次。";
+      error.hidden = false;
+      renderAll();
+      return;
+    }
+
+    var srcs = [];
+    drawn.forEach(function (card) {
+      var def = CARD_BY_ID[card.cardId];
+      var src = def ? cardSrc(def, card.signed) : "";
+      if (src && srcs.indexOf(src) === -1) srcs.push(src);
+    });
+    Promise.race([
+      Promise.all(srcs.map(preloadImage)),
+      new Promise(function (resolve) { window.setTimeout(resolve, 800); })
+    ]).then(function () {
+      staggerMs = Math.min(DROP_STAGGER_MS,
+        Math.max(300, Math.round(5600 / drawn.length)));
+      batchId += 1;
+      batch = drawn;
+      landedCount = 0;
+      renderTray();
+      renderBatch();
+      drawn.forEach(function (card, i) {
+        schedule(function () { setActiveLane(card.lane); }, i * staggerMs);
+        schedule(function () {
+          landedCount = i + 1;
+          updateTrayLanded();
+          renderBatch();
+          playLand(card);
+          if (card.signed) showBanner("SIGNED", i);
+          else if (card.rarity === "PR") showBanner("PR", i);
+          else if (card.rarity === "ER") showBanner("ER", i);
+        }, i * staggerMs + DROP_LAND_MS);
+      });
+      var totalMs = (drawn.length - 1) * staggerMs + DROP_LAND_MS;
+      schedule(function () { showBanner(null); }, totalMs + 1100);
+      schedule(function () {
+        dropping = false;
+        droppingCount = null;
+        setActiveLane(null);
+        /* Stats refresh only after the drop finishes, so they don't spoil
+           the result mid-drop. */
+        renderAll();
+      }, totalMs + 650);
+    });
+  }
+  function switchEdition(next) {
+    if (next === edition || dropping) return;
+    edition = next;
+    batch = null;
+    landedCount = 0;
+    showBanner(null);
+    setActiveLane(null);
+    selected = null;
+    filter = "ALL";
+    confirmReset = false;
+    $("error").hidden = true;
+    renderAll();
+  }
+
+  /* ---------- init ---------- */
+  var dots = document.querySelector(".dots");
+  for (var d = 0; d < 14; d += 1) {
+    var dot = el("span");
+    dot.style.animationDelay = (d % 2) * 500 + "ms";
+    dots.appendChild(dot);
+  }
+  $("ed-E1").addEventListener("click", function () { switchEdition("E1"); });
+  $("ed-E2").addEventListener("click", function () { switchEdition("E2"); });
+  $("draw-1").addEventListener("click", function () { startDraw(1); });
+  $("draw-10").addEventListener("click", function () { startDraw(10); });
+  $("draw-21").addEventListener("click", function () { startDraw(21); });
+  $("sound-btn").addEventListener("click", function () {
+    soundOn = !soundOn;
+    renderControls();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && selected) { selected = null; renderModal(); }
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>
